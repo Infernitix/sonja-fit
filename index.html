@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SonjaFit">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.json">
+<title>SonjaFit 🏋️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0d0d0d;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --bg4: #272727;
+  --border: #2e2e2e;
+  --text: #f0ede8;
+  --text2: #9a9590;
+  --text3: #5c5956;
+  --gold: #e8c547;
+  --gold2: #c9a82e;
+  --red: #e05252;
+  --green: #52c97a;
+  --blue: #5a9cf5;
+  --orange: #e8894a;
+  --j1: #e8c547;
+  --j2: #5a9cf5;
+  --j3: #52c97a;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+
+/* ── LAYOUT ── */
+#app { display: flex; flex-direction: column; height: 100dvh; }
+
+.header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; }
+.header-sub { font-size: 11px; color: var(--text3); margin-top: -2px; }
+.header-streak { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.streak-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; font-size: 12px; }
+
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--safe-bot) + 72px); }
+
+/* ── NAV ── */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(13,13,13,0.95); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bot);
+  z-index: 200;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px 4px 8px;
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 10px; gap: 4px;
+  transition: color .2s;
+}
+.nav-btn.active { color: var(--gold); }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn span { letter-spacing: .3px; }
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── PROGRAMME PAGE ── */
+.prog-header {
+  padding: 20px 16px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.week-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 20px;
+  padding: 6px 14px; font-size: 12px; color: var(--text2);
+  width: fit-content;
+}
+.prog-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; }
+.prog-subtitle { font-size: 13px; color: var(--text2); }
+
+.day-cards { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.day-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  transition: transform .15s;
+}
+.day-card:active { transform: scale(0.985); }
+
+.day-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.day-label {
+  display: flex; align-items: center; gap: 10px;
+}
+.day-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.day-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: .5px; }
+.day-sub { font-size: 11px; color: var(--text3); }
+.day-meta { text-align: right; }
+.day-xp { font-size: 11px; color: var(--text3); }
+.day-count { font-size: 20px; font-family: 'Bebas Neue', sans-serif; line-height: 1; }
+
+.day-card-body { padding: 12px 16px; }
+.exo-quick-list { display: flex; flex-direction: column; gap: 6px; }
+.exo-quick-item { display: flex; align-items: center; justify-content: space-between; }
+.exo-quick-name { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+.exo-quick-sets { font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
+
+.day-card-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.btn-start {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--gold); color: #000; border: none; border-radius: 20px;
+  padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background .15s;
+}
+.btn-start:active { background: var(--gold2); }
+.day-duration { font-size: 12px; color: var(--text3); }
+
+/* ── PROGRESSION RÈGLES ── */
+.prog-rules {
+  margin: 16px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.prog-rules-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: .5px; margin-bottom: 10px; color: var(--gold); }
+.rule-row { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; align-items: flex-start; }
+.rule-row:last-child { border-bottom: none; }
+.rule-icon { flex-shrink: 0; width: 18px; }
+.rule-text { color: var(--text2); line-height: 1.4; }
+
+/* ── SÉANCE MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px); z-index: 300;
+  animation: fadeIn .2s ease;
+}
+.modal-overlay.open { display: flex; flex-direction: column; justify-content: flex-end; }
+
+.modal {
+  background: var(--bg2); border-radius: var(--radius) var(--radius) 0 0;
+  border: 1px solid var(--border); border-bottom: none;
+  max-height: 92dvh; display: flex; flex-direction: column;
+  animation: slideUp .25s ease;
+}
+.modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; flex-shrink: 0; }
+.modal-header { padding: 14px 16px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; }
+.modal-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+.modal-footer { padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; padding-bottom: calc(12px + var(--safe-bot)); }
+
+/* ── EXERCICE BLOCK ── */
+.exo-block {
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+}
+.exo-block-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.exo-block-info { flex: 1; }
+.exo-emoji { font-size: 22px; margin-right: 8px; }
+.exo-title-row { display: flex; align-items: center; gap: 4px; }
+.exo-name { font-weight: 600; font-size: 15px; }
+.exo-tags { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+.tag {
+  font-size: 10px; padding: 2px 7px; border-radius: 10px;
+  background: var(--bg4); color: var(--text3); border: 1px solid var(--border);
+}
+.tag.warn { background: rgba(232,137,74,0.12); color: var(--orange); border-color: rgba(232,137,74,0.3); }
+
+.exo-illus {
+  font-size: 11px; font-family: monospace; color: var(--text3);
+  background: var(--bg3); border-radius: var(--radius-sm); padding: 6px 10px;
+  margin-bottom: 8px; white-space: pre-wrap; line-height: 1.6;
+}
+
+.charge-info {
+  background: var(--bg3); border-radius: var(--radius-sm); padding: 8px 12px;
+  margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+}
+.charge-label { font-size: 11px; color: var(--text3); }
+.charge-val { font-size: 13px; font-weight: 600; }
+.charge-ref { font-size: 11px; color: var(--text3); text-align: right; }
+
+/* ── SETS TABLE ── */
+.sets-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.sets-table th {
+  font-size: 10px; color: var(--text3); text-align: center;
+  padding: 4px 6px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase;
+}
+.sets-table th:first-child { text-align: left; }
+.sets-table td { padding: 5px 4px; }
+.sets-table td:first-child { font-size: 12px; color: var(--text3); width: 30px; }
+
+.set-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  padding: 6px 4px; text-align: center; outline: none; -webkit-appearance: none;
+}
+.set-input:focus { border-color: var(--gold); }
+
+.set-check {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg3); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; margin: 0 auto; transition: all .15s;
+  font-size: 14px;
+}
+.set-check.done { background: var(--green); border-color: var(--green); }
+
+.exo-note-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 12px;
+  padding: 7px 10px; outline: none; resize: none; min-height: 34px;
+}
+.exo-note-input:focus { border-color: var(--border); }
+.exo-note-input::placeholder { color: var(--text3); }
+
+/* ── TIMER ── */
+.timer-block {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.timer-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--blue); margin-bottom: 12px; }
+.timer-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.timer-svg { position: relative; width: 110px; height: 110px; }
+.timer-svg svg { transform: rotate(-90deg); }
+.timer-text {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.timer-time { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; }
+.timer-label { font-size: 10px; color: var(--text3); }
+.timer-presets { display: flex; gap: 6px; }
+.timer-preset {
+  padding: 5px 12px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text2); font-size: 12px; cursor: pointer;
+  transition: all .15s;
+}
+.timer-preset.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.timer-controls { display: flex; gap: 8px; }
+.timer-btn {
+  padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); font-size: 13px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.timer-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.timer-btn:active { opacity: 0.8; }
+
+/* ── GAINAGE TIMER ── */
+.gainage-block {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  background: rgba(90,156,245,0.05);
+}
+.gainage-title { font-size: 13px; font-weight: 600; color: var(--blue); margin-bottom: 10px; }
+.gainage-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gainage-target { font-size: 12px; color: var(--text3); flex: 1; }
+.gainage-start {
+  background: var(--blue); color: #fff; border: none; border-radius: 14px;
+  padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+.gainage-display {
+  font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--blue);
+  min-width: 60px; text-align: center;
+}
+
+/* ── BILAN ── */
+.bilan-block {
+  padding: 14px 16px; background: rgba(232,197,71,0.05); border-bottom: 1px solid var(--border);
+}
+.bilan-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--gold); margin-bottom: 10px; }
+.bilan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.bilan-item label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 4px; }
+.bilan-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+  padding: 6px 10px; outline: none; -webkit-appearance: none;
+}
+.bilan-input:focus { border-color: var(--gold); }
+.slider-wrap { display: flex; align-items: center; gap: 8px; }
+.slider {
+  flex: 1; -webkit-appearance: none; height: 4px; border-radius: 2px;
+  background: var(--bg4); outline: none;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--gold); cursor: pointer;
+}
+.slider-val { font-size: 14px; font-weight: 600; min-width: 24px; text-align: right; }
+.bilan-notes {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 8px 10px; outline: none; resize: none; height: 60px; margin-top: 8px;
+}
+
+/* ── ADAPTATIONS ── */
+.adapt-block {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.adapt-title { font-size: 12px; font-weight: 600; color: var(--orange); margin-bottom: 8px; }
+.adapt-rows { display: flex; flex-direction: column; gap: 5px; }
+.adapt-row { display: flex; gap: 8px; font-size: 12px; }
+.adapt-icon { flex-shrink: 0; }
+.adapt-text { color: var(--text2); line-height: 1.4; }
+
+/* ── BUTTONS ── */
+.btn-full {
+  width: 100%; padding: 14px; border-radius: var(--radius); border: none;
+  font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px;
+  cursor: pointer; transition: all .15s;
+}
+.btn-gold { background: var(--gold); color: #000; }
+.btn-gold:active { background: var(--gold2); }
+.btn-ghost { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:active { background: var(--bg4); }
+
+/* ── JOURNAL PAGE ── */
+.journal-header { padding: 20px 16px 12px; }
+.section-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: .5px; }
+.section-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+.journal-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.journal-empty {
+  padding: 48px 16px; text-align: center; color: var(--text3); font-size: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.journal-empty-icon { font-size: 48px; }
+
+.session-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.session-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.session-day-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.session-info { flex: 1; margin-left: 10px; }
+.session-name { font-weight: 600; font-size: 14px; }
+.session-date { font-size: 11px; color: var(--text3); }
+.session-actions { display: flex; gap: 6px; }
+.icon-btn {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 14px; transition: all .15s;
+}
+.icon-btn:active { background: var(--bg4); }
+.icon-btn.del:active { background: rgba(224,82,82,0.2); }
+
+.session-card-body { padding: 10px 14px; }
+.session-exo-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.session-exo-row:last-child { border-bottom: none; }
+.session-exo-name { color: var(--text2); }
+.session-exo-val { color: var(--text3); font-variant-numeric: tabular-nums; font-size: 12px; }
+.session-bilan { display: flex; gap: 8px; padding: 8px 0 2px; border-top: 1px solid var(--border); margin-top: 4px; }
+.bilan-chip {
+  display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text3);
+  background: var(--bg3); border-radius: 10px; padding: 2px 8px;
+}
+
+/* ── STATS PAGE ── */
+.stats-header { padding: 20px 16px 12px; }
+.stats-grid { padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.stat-label { font-size: 11px; color: var(--text3); }
+.stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text3); }
+
+.hebdo-section { padding: 0 16px; margin-bottom: 16px; }
+.hebdo-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.hebdo-card-header {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--gold);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.hebdo-card-body { padding: 12px 14px; }
+.hebdo-input-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.hebdo-input-row label { font-size: 11px; color: var(--text3); }
+.hebdo-input {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+  padding: 7px 10px; outline: none; -webkit-appearance: none; width: 100%;
+}
+.hebdo-input:focus { border-color: var(--gold); }
+
+.perfs-section { padding: 0 16px; }
+.perfs-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.perfs-card-header {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--blue);
+}
+.perf-row { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.perf-row:last-child { border-bottom: none; }
+.perf-exo { font-size: 13px; }
+.perf-vals { display: flex; gap: 8px; align-items: center; }
+.perf-current { font-weight: 600; font-size: 14px; }
+.perf-delta { font-size: 11px; padding: 2px 7px; border-radius: 10px; }
+.perf-delta.up { background: rgba(82,201,122,0.12); color: var(--green); }
+.perf-delta.same { background: var(--bg3); color: var(--text3); }
+.perf-delta.down { background: rgba(224,82,82,0.12); color: var(--red); }
+
+/* ── ADD PAGE ── */
+.add-header { padding: 20px 16px 12px; }
+.add-form { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; color: var(--text3); letter-spacing: .3px; text-transform: uppercase; font-weight: 500; }
+.field-input {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  padding: 12px 14px; outline: none; width: 100%; -webkit-appearance: none;
+}
+.field-input:focus { border-color: var(--gold); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.field-select {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  padding: 12px 14px; outline: none; width: 100%; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c5956' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.add-submit { margin-top: 6px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.check-pop { animation: checkPop .25s ease; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(80px + var(--safe-bot)); left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 20px;
+  padding: 10px 20px; font-size: 13px; opacity: 0; transition: all .3s;
+  z-index: 999; white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EXPRESS MODE BANNER ── */
+.express-banner {
+  margin: 12px 16px 0;
+  background: rgba(232,137,74,0.1); border: 1px solid rgba(232,137,74,0.3);
+  border-radius: var(--radius); padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.express-toggle {
+  margin-left: auto; width: 42px; height: 24px; border-radius: 12px;
+  background: var(--bg4); border: none; cursor: pointer; position: relative; transition: background .2s;
+  flex-shrink: 0;
+}
+.express-toggle.on { background: var(--orange); }
+.express-toggle::after {
+  content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; top: 3px; left: 3px; transition: left .2s;
+}
+.express-toggle.on::after { left: 21px; }
+.express-label { font-size: 12px; }
+.express-sub { font-size: 10px; color: var(--text3); }
+
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px); z-index: 400; align-items: center; justify-content: center; padding: 20px;
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; width: 100%; max-width: 320px;
+  animation: slideUp .2s ease;
+}
+.confirm-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; margin-bottom: 8px; }
+.confirm-text { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.confirm-btns { display: flex; gap: 8px; }
+.confirm-btns button { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; }
+.confirm-cancel { background: var(--bg3); color: var(--text2); }
+.confirm-del { background: var(--red); color: #fff; border-color: var(--red) !important; font-weight: 600; }
+
+/* ── SCROLL ── */
+::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div>
+      <div class="header-title">💪 SonjaFit</div>
+      <div class="header-sub">Programme Débutante — 3 jours</div>
+    </div>
+    <div class="header-streak">
+      <div class="streak-badge" id="streakBadge">🔥 0 séries</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════ VUE PROGRAMME ═══════════════ -->
+    <div class="view active" id="view-programme">
+      <div class="prog-header">
+        <div class="week-badge" id="weekBadge">
+          <span>📅</span>
+          <span id="weekLabel">Semaine 1</span>
+        </div>
+        <div class="prog-title">Programme Sonja</div>
+        <div class="prog-subtitle">3 jours · Musculation débutante · Progression garantie</div>
+      </div>
+
+      <div class="express-banner">
+        <div>
+          <div class="express-label">⚡ Mode Express</div>
+          <div class="express-sub">45 min · −1 série · sans cardio</div>
+        </div>
+        <button class="express-toggle" id="expressToggle" onclick="toggleExpress()"></button>
+      </div>
+
+      <div class="day-cards" id="dayCards"></div>
+
+      <div class="prog-rules">
+        <div class="prog-rules-title">📈 Règles de Progression</div>
+        <div class="rule-row"><span class="rule-icon">✅</span><span class="rule-text">Toutes séries complètes + bonne technique → +2,5 kg séance suivante</span></div>
+        <div class="rule-row"><span class="rule-icon">🔁</span><span class="rule-text">Dernière série incomplète (−2 reps) → même charge</span></div>
+        <div class="rule-row"><span class="rule-icon">⬇️</span><span class="rule-text">Impossible finir 2 séries → −2,5 kg</span></div>
+        <div class="rule-row"><span class="rule-icon">🛑</span><span class="rule-text">Douleur articulaire → arrêt + substitution</span></div>
+        <div class="rule-row"><span class="rule-icon">😮‍💨</span><span class="rule-text">Fatigue ≥ 7/10 → −1 série sur tous les exercices</span></div>
+        <div class="rule-row"><span class="rule-icon">😴</span><span class="rule-text">Repos minimum 48h entre séances</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ VUE JOURNAL ═══════════════ -->
+    <div class="view" id="view-journal">
+      <div class="journal-header">
+        <div class="section-title">Journal</div>
+        <div class="section-sub">Historique de toutes tes séances</div>
+      </div>
+      <div class="journal-list" id="journalList"></div>
+    </div>
+
+    <!-- ═══════════════ VUE STATS ═══════════════ -->
+    <div class="view" id="view-stats">
+      <div class="stats-header">
+        <div class="section-title">Bilans</div>
+        <div class="section-sub">Suivi hebdo · performances · progression</div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="hebdo-section">
+        <div class="hebdo-card">
+          <div class="hebdo-card-header">
+            📊 Bilan Hebdomadaire
+            <button class="btn-start" onclick="saveHebdo()" style="font-size:12px;padding:5px 12px">Sauvegarder</button>
+          </div>
+          <div class="hebdo-card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="hebdo-input-row">
+                <label>Poids (kg)</label>
+                <input type="number" step="0.1" class="hebdo-input" id="hebdoPoids" placeholder="—">
+              </div>
+              <div class="hebdo-input-row">
+                <label>Semaine N°</label>
+                <input type="number" class="hebdo-input" id="hebdoSemaine" value="1">
+              </div>
+            </div>
+            <div class="hebdo-input-row" style="margin-top:8px">
+              <label>Énergie générale (1→10)</label>
+              <div class="slider-wrap">
+                <input type="range" min="1" max="10" value="7" class="slider" id="hebdoEnergie" oninput="document.getElementById('hebdoEnergieVal').textContent=this.value">
+                <span class="slider-val" id="hebdoEnergieVal">7</span>
+              </div>
+            </div>
+            <div class="hebdo-input-row" style="margin-top:6px">
+              <label>Notes libres</label>
+              <textarea class="bilan-notes" id="hebdoNotes" placeholder="Douleurs, fatigue, motivation…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="perfs-section">
+        <div class="perfs-card">
+          <div class="perfs-card-header">🏆 Meilleures Charges</div>
+          <div id="perfsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ VUE AJOUT RAPIDE ═══════════════ -->
+    <div class="view" id="view-add">
+      <div class="add-header">
+        <div class="section-title">Ajouter</div>
+        <div class="section-sub">Exercice libre hors programme</div>
+      </div>
+      <div class="add-form">
+        <div class="field-group">
+          <div class="field-label">Jour / Séance</div>
+          <select class="field-select" id="addJour">
+            <option value="Jour 1 — Bas du Corps">Jour 1 — Bas du Corps</option>
+            <option value="Jour 2 — Haut du Corps">Jour 2 — Haut du Corps</option>
+            <option value="Jour 3 — Full Body">Jour 3 — Full Body</option>
+            <option value="Libre">Exercice libre</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Exercice</div>
+          <input type="text" class="field-input" id="addNom" placeholder="Ex : Hip Thrust">
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Séries</div>
+            <input type="number" class="field-input" id="addSeries" placeholder="3" min="1" max="10">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Reps</div>
+            <input type="number" class="field-input" id="addReps" placeholder="12" min="1" max="30">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Charge (kg)</div>
+            <input type="number" step="0.5" class="field-input" id="addCharge" placeholder="20">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Notes</div>
+          <input type="text" class="field-input" id="addNotes" placeholder="Fatigue, technique…">
+        </div>
+        <div class="add-submit">
+          <button class="btn-full btn-gold" onclick="addFreeExo()">AJOUTER À L'HISTORIQUE</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ═══════════════ NAVIGATION ═══════════════ -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-programme" onclick="switchView('programme')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Programme</span>
+    </button>
+    <button class="nav-btn" id="nav-journal" onclick="switchView('journal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+      <span>Journal</span>
+    </button>
+    <button class="nav-btn" id="nav-stats" onclick="switchView('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Bilans</span>
+    </button>
+    <button class="nav-btn" id="nav-add" onclick="switchView('add')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>Ajouter</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════ SÉANCE MODAL ═══════════════ -->
+<div class="modal-overlay" id="seanceModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">—</div>
+      <div class="modal-meta" id="modalMeta">—</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-full btn-gold" onclick="saveSeance()" id="modalSaveBtn">TERMINER LA SÉANCE ✓</button>
+      <button class="btn-full btn-ghost" onclick="closeModal()" style="margin-top:8px;font-size:15px">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Modifier la séance</div>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-full btn-gold" onclick="saveEdit()">ENREGISTRER</button>
+      <button class="btn-full btn-ghost" onclick="closeEditModal()" style="margin-top:8px;font-size:15px">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title">Supprimer ?</div>
+    <div class="confirm-text">Cette séance sera définitivement supprimée.</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Annuler</button>
+      <button class="confirm-del" id="confirmDelBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA — Programme optimisé Sonja
+═══════════════════════════════════════════════════ */
+const PROGRAMME = [
+  {
+    id: 'j1', label: 'JOUR 1', name: 'Bas du Corps', color: '#e8c547', emoji: '🦵',
+    focus: 'Fessiers & Jambes', duration: '55–70 min', xp: 180,
+    warmup: '5–10 min vélo ou marche rapide',
+    exercices: [
+      {
+        id: 'hip_thrust', nom: 'Hip Thrust', emoji: '🍑',
+        illus: '  🍑  Position allongée dos au banc\n  ━━━━━━━━━━━━━━━\n  ↘️ Descente contrôlée\n  ↗️ Poussée explosive hanches',
+        series: 3, reps: '10–12', chargeMin: 20, chargeMax: 40,
+        tags: ['Fessiers', 'Activation'],
+        note_coach: 'Commencer léger. Contraction maximale en haut.',
+        adapt: { genou: 'OK sans modif', dos: 'Réduire amplitude si douleur lombaire' }
+      },
+      {
+        id: 'presse', nom: 'Presse à cuisses', emoji: '🦵',
+        illus: '  🦵  Pieds écartés largeur hanches\n  ━━━━━━━━━━━━━━━\n  ↘️ 90° genoux (ne pas dépasser orteils)\n  ↗️ Extension sans bloquer genoux',
+        series: 3, reps: '10–12', chargeMin: 30, chargeMax: 60,
+        tags: ['Quadriceps', 'Composé'],
+        note_coach: 'Ajuster le siège : 90° en bas. Dos plaqué.',
+        adapt: { genou: 'Réduire amplitude, pieds plus hauts', dos: 'OK' }
+      },
+      {
+        id: 'leg_curl', nom: 'Leg Curl', emoji: '🔄',
+        illus: '  🔄  Allongée face vers le bas\n  ━━━━━━━━━━━━━━━\n  ↗️ Fléchir talons vers fessiers\n  ↘️ Descente lente (2 sec)',
+        series: 3, reps: '12', chargeMin: 10, chargeMax: 25,
+        tags: ['Ischio-jambiers'],
+        note_coach: 'Tempo lent en descente = plus efficace.',
+        adapt: { genou: 'Éviter si douleur → remplacer par Good Morning', dos: 'OK' }
+      },
+      {
+        id: 'abduction', nom: 'Abduction Machine', emoji: '↔️',
+        illus: '  ↔️  Assise, genoux contre coussins\n  ━━━━━━━━━━━━━━━\n  → Écarter les jambes max\n  ← Retour contrôlé lent',
+        series: 3, reps: '15', chargeMin: 15, chargeMax: 35,
+        tags: ['Abducteurs', 'Fessiers med.'],
+        note_coach: 'Contraction au pic. Pas de rebond.',
+        adapt: { genou: 'OK', dos: 'OK' }
+      },
+      {
+        id: 'mollets', nom: 'Mollets assis', emoji: '🦶',
+        illus: '  🦶  Machine mollets assis\n  ━━━━━━━━━━━━━━━\n  ↘️ Descente maximale\n  ↗️ Montée sur pointes lente',
+        series: 3, reps: '15–20', chargeMin: 10, chargeMax: 30,
+        tags: ['Mollets', 'Soléaire'],
+        note_coach: 'Pause 1 sec en haut et en bas.',
+        adapt: { genou: 'OK', dos: 'OK' }
+      }
+    ],
+    cardio: '15–20 min modéré (optionnel si séance > 60 min)',
+    finisher: null,
+    adapt_express: 'Supprimer mollets + cardio. 3 séries max.'
+  },
+  {
+    id: 'j2', label: 'JOUR 2', name: 'Haut du Corps', color: '#5a9cf5', emoji: '💪',
+    focus: 'Dos, Épaules & Bras', duration: '55–65 min', xp: 170,
+    warmup: '5 min bandes élastiques épaules + rotations',
+    exercices: [
+      {
+        id: 'chest_press', nom: 'Chest Press', emoji: '🏋️',
+        illus: '  🏋️  Assise, dos au dossier\n  ━━━━━━━━━━━━━━━\n  ↗️ Pousser en avant (expirer)\n  ↘️ Retour lent (coudes 45°)',
+        series: 3, reps: '10', chargeMin: 10, chargeMax: 30,
+        tags: ['Pectoraux', 'Épaules ant.'],
+        note_coach: 'Coudes à 45°. Ne pas verrouiller coudes.',
+        adapt: { genou: 'OK', dos: 'Appui dos si douleur lombaire' }
+      },
+      {
+        id: 'tirage_horiz', nom: 'Tirage Horizontal', emoji: '🚣',
+        illus: '  🚣  Assise face à la machine\n  ━━━━━━━━━━━━━━━\n  ← Tirer coudes vers hanches\n  → Extension bras (étirement dos)',
+        series: 3, reps: '10–12', chargeMin: 15, chargeMax: 35,
+        tags: ['Dos', 'Grand dorsal'],
+        note_coach: 'Initier avec les coudes, pas les mains.',
+        adapt: { genou: 'OK', dos: 'Réduire charge si douleur lombaire' }
+      },
+      {
+        id: 'tirage_vert', nom: 'Tirage Vertical', emoji: '⬇️',
+        illus: '  ⬇️  Assise sous barre haute\n  ━━━━━━━━━━━━━━━\n  ↓ Tirer barre devant nuque\n  ↑ Extension contrôlée',
+        series: 3, reps: '10–12', chargeMin: 15, chargeMax: 35,
+        tags: ['Grand dorsal', 'Biceps'],
+        note_coach: 'Barre devant (jamais derrière la nuque).',
+        adapt: { genou: 'OK', dos: 'OK' }
+      },
+      {
+        id: 'elev_lat', nom: 'Élévations Latérales', emoji: '🦅',
+        illus: '  🦅  Debout ou assise\n  ━━━━━━━━━━━━━━━\n  ↗️ Bras montée jusqu\'à l\'horizontal\n  ↘️ Descente très lente (3 sec)',
+        series: 3, reps: '12–15', chargeMin: 2, chargeMax: 8,
+        tags: ['Deltoïdes lat.'],
+        note_coach: 'Super léger ! Technique avant tout.',
+        adapt: { genou: 'OK', dos: 'OK' }
+      },
+      {
+        id: 'curl', nom: 'Curl Biceps', emoji: '💪',
+        illus: '  💪  Debout, haltères\n  ━━━━━━━━━━━━━━━\n  ↗️ Flexion coude (ne pas balancer)\n  ↘️ Descente lente et contrôlée',
+        series: 3, reps: '12', chargeMin: 4, chargeMax: 12,
+        tags: ['Biceps'],
+        note_coach: 'Coudes fixes. Pas de balancement du buste.',
+        adapt: { genou: 'OK', dos: 'Assis si douleur lombaire' }
+      },
+      {
+        id: 'triceps_ext', nom: 'Extension Triceps Poulie', emoji: '🔽',
+        illus: '  🔽  Debout face poulie haute\n  ━━━━━━━━━━━━━━━\n  ↓ Extension bras (coudes fixes)\n  ↑ Retour contrôlé au menton',
+        series: 3, reps: '12', chargeMin: 5, chargeMax: 15,
+        tags: ['Triceps'],
+        note_coach: 'Coudes collés aux côtes. Contraction max en bas.',
+        adapt: { genou: 'OK', dos: 'OK' }
+      }
+    ],
+    gainage: { duree_s1: 30, duree_s2: 45, duree_s3: 60 },
+    cardio: 'Léger 10 min ou abdos libres',
+    adapt_express: 'Supprimer curl + triceps. 3 séries.'
+  },
+  {
+    id: 'j3', label: 'JOUR 3', name: 'Full Body', color: '#52c97a', emoji: '🌀',
+    focus: 'Corps Entier — Consolidation', duration: '50–65 min', xp: 200,
+    warmup: '5 min mobilité générale',
+    exercices: [
+      {
+        id: 'hip_thrust_j3', nom: 'Hip Thrust', emoji: '🍑',
+        illus: '  🍑  Même position que J1\n  ━━━━━━━━━━━━━━━\n  ↘️ Lent ↗️ Explosif\n  Contraction 2 sec en haut',
+        series: 3, reps: '12', chargeMin: 20, chargeMax: 45,
+        tags: ['Fessiers', 'Gainage'],
+        note_coach: 'Reprise charge J1 +2.5kg si J1 OK.',
+        adapt: { genou: 'OK', dos: 'Réduire amplitude' }
+      },
+      {
+        id: 'presse_j3', nom: 'Presse à cuisses', emoji: '🦵',
+        illus: '  🦵  Version full body : tempo plus lent\n  ━━━━━━━━━━━━━━━\n  ↘️ 3 sec descente\n  ↗️ 1 sec montée',
+        series: 3, reps: '12', chargeMin: 30, chargeMax: 65,
+        tags: ['Quadriceps', 'Fessiers'],
+        note_coach: 'Tempo 3-1-0. Charge légèrement < J1.',
+        adapt: { genou: 'Amplitude réduite', dos: 'OK' }
+      },
+      {
+        id: 'tirage_vert_j3', nom: 'Tirage Vertical', emoji: '⬇️',
+        illus: '  ⬇️  Même exercice J2\n  ━━━━━━━━━━━━━━━\n  Objectif : même charge ou +',
+        series: 3, reps: '12', chargeMin: 15, chargeMax: 35,
+        tags: ['Dos', 'Biceps'],
+        note_coach: 'Vérifier la progression depuis J2.',
+        adapt: { genou: 'OK', dos: 'Réduire charge' }
+      },
+      {
+        id: 'shoulder_press', nom: 'Shoulder Press', emoji: '🔝',
+        illus: '  🔝  Assise, haltères\n  ━━━━━━━━━━━━━━━\n  ↗️ Pousser en haut (expirer)\n  ↘️ Descente coudes 90°',
+        series: 3, reps: '10–12', chargeMin: 6, chargeMax: 16,
+        tags: ['Épaules', 'Triceps'],
+        note_coach: 'Ne pas bloquer les coudes en haut.',
+        adapt: { genou: 'OK', dos: 'Éviter si douleur lombaire → Assis avec soutien' }
+      },
+      {
+        id: 'rangee', nom: 'Rangée Haltère 1 bras', emoji: '🤸',
+        illus: '  🤸  Genou + main sur banc\n  ━━━━━━━━━━━━━━━\n  ↑ Tirer coude vers plafond\n  ↓ Descente bras tendu',
+        series: 3, reps: '12', chargeMin: 6, chargeMax: 16,
+        tags: ['Dos', 'Biceps'],
+        note_coach: 'Dos horizontal. Pas de rotation du torse.',
+        adapt: { genou: 'Appui debout', dos: 'Réduire charge' }
+      }
+    ],
+    abdos: true,
+    cardio: 'Optionnel 15 min',
+    adapt_express: 'Supprimer rangée + cardio.'
+  }
+];
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let sessions = JSON.parse(localStorage.getItem('sonja_sessions') || '[]');
+let hebdos = JSON.parse(localStorage.getItem('sonja_hebdos') || '[]');
+let expressMode = localStorage.getItem('sonja_express') === '1';
+let currentDay = null;
+let currentSessionData = {};
+let timerInterval = null;
+let timerRemaining = 0;
+let timerRunning = false;
+let gainageInterval = null;
+let gainageRunning = false;
+let gainageElapsed = 0;
+let editingSessionId = null;
+let deletingSessionId = null;
+
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+function save() {
+  localStorage.setItem('sonja_sessions', JSON.stringify(sessions));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function getWeekNumber() {
+  const sessions_count = sessions.length;
+  return Math.max(1, Math.floor(sessions_count / 3) + 1);
+}
+
+/* ═══════════════════════════════════════════════════
+   PROGRAMME VIEW
+═══════════════════════════════════════════════════ */
+function renderProgramme() {
+  document.getElementById('weekLabel').textContent = `Semaine ${getWeekNumber()}`;
+  document.getElementById('expressToggle').classList.toggle('on', expressMode);
+
+  const container = document.getElementById('dayCards');
+  container.innerHTML = '';
+
+  PROGRAMME.forEach(jour => {
+    const exos = expressMode ? jour.exercices.slice(0, -1) : jour.exercices;
+    const serieCount = exos.reduce((a, e) => a + (expressMode ? Math.min(e.series, 3) : e.series), 0);
+
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.innerHTML = `
+      <div class="day-card-header">
+        <div class="day-label">
+          <div class="day-dot" style="background:${jour.color}"></div>
+          <div>
+            <div class="day-name" style="color:${jour.color}">${jour.label} ${jour.emoji}</div>
+            <div class="day-sub">${jour.name}</div>
+          </div>
+        </div>
+        <div class="day-meta">
+          <div class="day-xp" style="color:${jour.color}">${jour.xp} pts</div>
+          <div class="day-count">${exos.length} exos</div>
+        </div>
+      </div>
+      <div class="day-card-body">
+        <div class="exo-quick-list">
+          ${exos.slice(0,4).map(e => `
+            <div class="exo-quick-item">
+              <div class="exo-quick-name">${e.emoji} ${e.nom}</div>
+              <div class="exo-quick-sets">${expressMode ? Math.min(e.series,3) : e.series}×${e.reps}</div>
+            </div>
+          `).join('')}
+          ${exos.length > 4 ? `<div class="exo-quick-name" style="color:var(--text3);font-size:12px">+${exos.length-4} autres…</div>` : ''}
+        </div>
+      </div>
+      <div class="day-card-footer">
+        <div class="day-duration">⏱ ${expressMode ? '45 min' : jour.duration}</div>
+        <button class="btn-start" onclick="startSeance('${jour.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+          Commencer
+        </button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleExpress() {
+  expressMode = !expressMode;
+  localStorage.setItem('sonja_express', expressMode ? '1' : '0');
+  renderProgramme();
+  showToast(expressMode ? '⚡ Mode Express ON — 45 min' : '💪 Mode normal activé');
+}
+
+/* ═══════════════════════════════════════════════════
+   SÉANCE MODAL
+═══════════════════════════════════════════════════ */
+function startSeance(jourId) {
+  currentDay = PROGRAMME.find(j => j.id === jourId);
+  if (!currentDay) return;
+
+  currentSessionData = {
+    jourId, sets: {}, notes: {}, bilan: { fatigue: 5, energie: 7, difficulte: 5 },
+    checked: {}
+  };
+
+  document.getElementById('modalTitle').textContent = `${currentDay.emoji} ${currentDay.name}`;
+  document.getElementById('modalMeta').textContent = `${currentDay.label} · ${currentDay.focus} · ${currentDay.warmup}`;
+
+  const body = document.getElementById('modalBody');
+  const exos = expressMode ? currentDay.exercices.slice(0,-1) : currentDay.exercices;
+  body.innerHTML = '';
+
+  // Last charges
+  const lastSession = [...sessions].reverse().find(s => s.jourId === jourId);
+
+  exos.forEach((exo, i) => {
+    const seriesCount = expressMode ? Math.min(exo.series, 3) : exo.series;
+    const lastCharge = lastSession?.sets?.[exo.id]?.charge || exo.chargeMin;
+    const lastReps = lastSession?.sets?.[exo.id]?.reps || exo.reps.split('–')[0];
+
+    const block = document.createElement('div');
+    block.className = 'exo-block';
+    block.innerHTML = `
+      <div class="exo-block-header">
+        <div class="exo-block-info">
+          <div class="exo-title-row">
+            <span class="exo-emoji">${exo.emoji}</span>
+            <span class="exo-name">${exo.nom}</span>
+          </div>
+          <div class="exo-tags">
+            ${exo.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+            <span class="tag warn">Fourchette: ${exo.chargeMin}–${exo.chargeMax} kg</span>
+          </div>
+        </div>
+      </div>
+      <div class="exo-illus">${exo.illus}</div>
+      <div class="charge-info">
+        <div>
+          <div class="charge-label">Charge recommandée</div>
+          <div class="charge-val">${exo.chargeMin}–${exo.chargeMax} kg</div>
+        </div>
+        <div>
+          <div class="charge-ref">Dernière séance</div>
+          <div class="charge-val" style="text-align:right">${lastCharge} kg</div>
+        </div>
+      </div>
+      <table class="sets-table">
+        <thead>
+          <tr>
+            <th>Série</th>
+            <th>Charge (kg)</th>
+            <th>Reps</th>
+            <th>✓</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${Array.from({length:seriesCount}, (_,si) => `
+            <tr>
+              <td>${si+1}</td>
+              <td><input type="number" step="0.5" class="set-input" id="charge_${exo.id}_${si}" value="${lastCharge}" inputmode="decimal"></td>
+              <td><input type="number" class="set-input" id="reps_${exo.id}_${si}" value="${typeof exo.reps === 'string' ? exo.reps.split('–')[0] : exo.reps}" inputmode="numeric"></td>
+              <td><div class="set-check" id="check_${exo.id}_${si}" onclick="toggleCheck('${exo.id}',${si},this)"></div></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <input type="text" class="exo-note-input" id="note_${exo.id}" placeholder="💬 Notes: technique, fatigue, douleur…">
+      ${(exo.adapt.genou !== 'OK' || exo.adapt.dos !== 'OK') ? `
+        <div class="adapt-block" style="background:rgba(232,137,74,0.05);border-radius:8px;margin-top:6px;padding:8px 10px">
+          <div class="adapt-title">⚠️ Adaptations si douleur</div>
+          <div class="adapt-rows">
+            ${exo.adapt.genou !== 'OK' ? `<div class="adapt-row"><span class="adapt-icon">🦵</span><span class="adapt-text">Genou : ${exo.adapt.genou}</span></div>` : ''}
+            ${exo.adapt.dos !== 'OK' ? `<div class="adapt-row"><span class="adapt-icon">🔙</span><span class="adapt-text">Dos : ${exo.adapt.dos}</span></div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;padding:0 2px">💡 ${exo.note_coach}</div>
+    `;
+    body.appendChild(block);
+  });
+
+  // Timer repos
+  if (currentDay.id === 'j2' || true) {
+    const timerBlock = document.createElement('div');
+    timerBlock.className = 'timer-block';
+    timerBlock.innerHTML = `
+      <div class="timer-title">⏱ Timer Repos</div>
+      <div class="timer-container">
+        <div class="timer-svg">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="48" fill="none" stroke="var(--bg4)" stroke-width="6"/>
+            <circle cx="55" cy="55" r="48" fill="none" stroke="var(--blue)" stroke-width="6"
+              stroke-dasharray="301.6" stroke-dashoffset="0" id="timerCircle" stroke-linecap="round"/>
+          </svg>
+          <div class="timer-text">
+            <div class="timer-time" id="timerDisplay">1:30</div>
+            <div class="timer-label">repos</div>
+          </div>
+        </div>
+        <div class="timer-presets">
+          <button class="timer-preset" onclick="setTimer(60)">60s</button>
+          <button class="timer-preset active" onclick="setTimer(90)">90s</button>
+          <button class="timer-preset" onclick="setTimer(120)">2min</button>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="toggleTimer()" id="timerBtn">▶ Start</button>
+          <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+    `;
+    body.appendChild(timerBlock);
+    setTimer(90);
+  }
+
+  // Gainage (J2)
+  if (currentDay.id === 'j2') {
+    const week = getWeekNumber();
+    const target = week <= 2 ? 30 : week <= 4 ? 45 : 60;
+    const gainageBlock = document.createElement('div');
+    gainageBlock.className = 'gainage-block';
+    gainageBlock.innerHTML = `
+      <div class="gainage-title">🧱 Gainage Abdominal</div>
+      <div class="gainage-row">
+        <div class="gainage-target">🎯 Objectif S${week} : ${target} sec · 3 séries</div>
+        <div class="gainage-display" id="gainageDisplay">00:00</div>
+        <button class="gainage-start" id="gainageBtn" onclick="toggleGainage()">▶ GO</button>
+      </div>
+    `;
+    body.appendChild(gainageBlock);
+  }
+
+  // Abdos J3
+  if (currentDay.abdos) {
+    const abdosBlock = document.createElement('div');
+    abdosBlock.className = 'adapt-block';
+    abdosBlock.style.cssText = 'background:rgba(82,201,122,0.05);padding:14px 16px';
+    abdosBlock.innerHTML = `
+      <div class="adapt-title" style="color:var(--green)">🎯 Abdos — Fin de séance</div>
+      <div class="adapt-rows">
+        <div class="adapt-row"><span class="adapt-icon">1️⃣</span><span class="adapt-text">Crunch 3×15 ou Relevé de buste</span></div>
+        <div class="adapt-row"><span class="adapt-icon">2️⃣</span><span class="adapt-text">Planche 3×30s (progression semaine)</span></div>
+        <div class="adapt-row"><span class="adapt-icon">3️⃣</span><span class="adapt-text">Crunch oblique 2×12 chaque côté</span></div>
+      </div>
+    `;
+    body.appendChild(abdosBlock);
+  }
+
+  // Bilan fin de séance
+  const bilanBlock = document.createElement('div');
+  bilanBlock.className = 'bilan-block';
+  bilanBlock.innerHTML = `
+    <div class="bilan-title">📋 Mini-Bilan Fin de Séance</div>
+    <div class="bilan-grid">
+      <div class="bilan-item">
+        <label>Fatigue (1→10)</label>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" class="slider" id="bilanFatigue" oninput="document.getElementById('bilanFatigueVal').textContent=this.value">
+          <span class="slider-val" id="bilanFatigueVal">5</span>
+        </div>
+      </div>
+      <div class="bilan-item">
+        <label>Énergie (1→10)</label>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="7" class="slider" id="bilanEnergie" oninput="document.getElementById('bilanEnergieVal').textContent=this.value">
+          <span class="slider-val" id="bilanEnergieVal">7</span>
+        </div>
+      </div>
+    </div>
+    <div class="bilan-item">
+      <label>Difficulté globale (1→10)</label>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" class="slider" id="bilanDiff" oninput="document.getElementById('bilanDiffVal').textContent=this.value">
+        <span class="slider-val" id="bilanDiffVal">5</span>
+      </div>
+    </div>
+    <textarea class="bilan-notes" id="bilanNotes" placeholder="Points forts / points à améliorer cette séance…"></textarea>
+  `;
+  body.appendChild(bilanBlock);
+
+  document.getElementById('seanceModal').classList.add('open');
+}
+
+function toggleCheck(exoId, si, el) {
+  el.classList.toggle('done');
+  el.classList.add('check-pop');
+  setTimeout(() => el.classList.remove('check-pop'), 300);
+  el.textContent = el.classList.contains('done') ? '✓' : '';
+  if (!currentSessionData.checked[exoId]) currentSessionData.checked[exoId] = {};
+  currentSessionData.checked[exoId][si] = el.classList.contains('done');
+}
+
+function closeModal() {
+  document.getElementById('seanceModal').classList.remove('open');
+  stopTimer(); stopGainage();
+}
+
+function saveSeance() {
+  const exos = expressMode ? currentDay.exercices.slice(0,-1) : currentDay.exercices;
+  const sets = {};
+  const notes = {};
+
+  exos.forEach(exo => {
+    const seriesCount = expressMode ? Math.min(exo.series,3) : exo.series;
+    const charges = [], repsList = [];
+    for (let si = 0; si < seriesCount; si++) {
+      charges.push(parseFloat(document.getElementById(`charge_${exo.id}_${si}`)?.value || 0));
+      repsList.push(parseInt(document.getElementById(`reps_${exo.id}_${si}`)?.value || 0));
+    }
+    sets[exo.id] = { charge: Math.max(...charges), reps: repsList[0], charges, repsList };
+    const noteEl = document.getElementById(`note_${exo.id}`);
+    if (noteEl?.value) notes[exo.id] = noteEl.value;
+  });
+
+  const session = {
+    id: Date.now().toString(),
+    jourId: currentDay.id,
+    jourName: `${currentDay.emoji} ${currentDay.name}`,
+    jourLabel: currentDay.label,
+    jourColor: currentDay.color,
+    date: Date.now(),
+    sets, notes,
+    bilan: {
+      fatigue: document.getElementById('bilanFatigue')?.value || 5,
+      energie: document.getElementById('bilanEnergie')?.value || 7,
+      difficulte: document.getElementById('bilanDiff')?.value || 5,
+      notes: document.getElementById('bilanNotes')?.value || ''
+    },
+    express: expressMode
+  };
+
+  sessions.push(session);
+  save();
+  closeModal();
+  updateStreak();
+  renderJournal();
+  renderStats();
+  showToast('🎉 Séance enregistrée !');
+}
+
+/* ═══════════════════════════════════════════════════
+   TIMER
+═══════════════════════════════════════════════════ */
+let timerTotal = 90;
+
+function setTimer(sec) {
+  stopTimer();
+  timerTotal = sec;
+  timerRemaining = sec;
+  timerRunning = false;
+  document.getElementById('timerBtn').textContent = '▶ Start';
+  document.querySelectorAll('.timer-preset').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const min = Math.floor(timerRemaining / 60);
+  const sec = timerRemaining % 60;
+  const el = document.getElementById('timerDisplay');
+  const circle = document.getElementById('timerCircle');
+  if (el) el.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+  if (circle) {
+    const pct = timerRemaining / timerTotal;
+    circle.style.strokeDashoffset = 301.6 * (1 - pct);
+  }
+}
+
+function toggleTimer() {
+  if (timerRunning) { stopTimer(); return; }
+  timerRunning = true;
+  document.getElementById('timerBtn').textContent = '⏸ Pause';
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerDisplay();
+    if (timerRemaining <= 0) {
+      stopTimer();
+      showToast('⏱ Repos terminé — À toi !');
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  const btn = document.getElementById('timerBtn');
+  if (btn) btn.textContent = '▶ Start';
+}
+
+function resetTimer() {
+  stopTimer();
+  timerRemaining = timerTotal;
+  updateTimerDisplay();
+}
+
+/* ═══════════════════════════════════════════════════
+   GAINAGE TIMER
+═══════════════════════════════════════════════════ */
+function toggleGainage() {
+  if (gainageRunning) {
+    stopGainage();
+    return;
+  }
+  gainageRunning = true;
+  gainageElapsed = 0;
+  document.getElementById('gainageBtn').textContent = '⏸ Stop';
+  gainageInterval = setInterval(() => {
+    gainageElapsed++;
+    const min = Math.floor(gainageElapsed / 60);
+    const sec = gainageElapsed % 60;
+    const el = document.getElementById('gainageDisplay');
+    if (el) el.textContent = `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stopGainage() {
+  clearInterval(gainageInterval);
+  gainageRunning = false;
+  const btn = document.getElementById('gainageBtn');
+  if (btn) btn.textContent = '▶ GO';
+}
+
+/* ═══════════════════════════════════════════════════
+   JOURNAL
+═══════════════════════════════════════════════════ */
+function renderJournal() {
+  const list = document.getElementById('journalList');
+  list.innerHTML = '';
+
+  if (!sessions.length) {
+    list.innerHTML = `
+      <div class="journal-empty">
+        <div class="journal-empty-icon">📭</div>
+        <div>Aucune séance enregistrée pour l'instant.</div>
+        <div style="font-size:12px;color:var(--text3)">Lance ton premier entraînement depuis "Programme" !</div>
+      </div>
+    `;
+    return;
+  }
+
+  [...sessions].reverse().forEach(session => {
+    const jour = PROGRAMME.find(j => j.id === session.jourId);
+    if (!jour) return;
+    const exos = jour.exercices;
+
+    const card = document.createElement('div');
+    card.className = 'session-card';
+    card.innerHTML = `
+      <div class="session-card-header">
+        <div class="session-day-dot" style="background:${session.jourColor}"></div>
+        <div class="session-info">
+          <div class="session-name">${session.jourName}</div>
+          <div class="session-date">${formatDate(session.date)}${session.express ? ' · ⚡ Express' : ''}</div>
+        </div>
+        <div class="session-actions">
+          <div class="icon-btn" onclick="editSession('${session.id}')">✏️</div>
+          <div class="icon-btn del" onclick="confirmDelete('${session.id}')">🗑</div>
+        </div>
+      </div>
+      <div class="session-card-body">
+        ${exos.map(e => session.sets[e.id] ? `
+          <div class="session-exo-row">
+            <span class="session-exo-name">${e.emoji} ${e.nom}</span>
+            <span class="session-exo-val">${session.sets[e.id].charge}kg × ${session.sets[e.id].reps} reps</span>
+          </div>
+        ` : '').join('')}
+        ${session.bilan ? `
+          <div class="session-bilan">
+            <div class="bilan-chip">😮‍💨 Fatigue ${session.bilan.fatigue}/10</div>
+            <div class="bilan-chip">⚡ Énergie ${session.bilan.energie}/10</div>
+            <div class="bilan-chip">💪 Diff. ${session.bilan.difficulte}/10</div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   EDIT SESSION
+═══════════════════════════════════════════════════ */
+function editSession(id) {
+  const session = sessions.find(s => s.id === id);
+  if (!session) return;
+  const jour = PROGRAMME.find(j => j.id === session.jourId);
+  if (!jour) return;
+  editingSessionId = id;
+
+  const body = document.getElementById('editModalBody');
+  body.innerHTML = `
+    <div style="padding:14px 16px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:14px">${formatDate(session.date)} — ${session.jourName}</div>
+      ${jour.exercices.map(e => {
+        if (!session.sets[e.id]) return '';
+        return `
+          <div style="margin-bottom:14px">
+            <div style="font-size:13px;font-weight:600;margin-bottom:6px">${e.emoji} ${e.nom}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Charge max (kg)</div>
+                <input type="number" step="0.5" class="set-input" id="edit_charge_${e.id}" value="${session.sets[e.id].charge}" style="width:100%;background:var(--bg3);border:1px solid var(--border)">
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Reps</div>
+                <input type="number" class="set-input" id="edit_reps_${e.id}" value="${session.sets[e.id].reps}" style="width:100%;background:var(--bg3);border:1px solid var(--border)">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEdit() {
+  const session = sessions.find(s => s.id === editingSessionId);
+  if (!session) return;
+  const jour = PROGRAMME.find(j => j.id === session.jourId);
+  if (!jour) return;
+
+  jour.exercices.forEach(e => {
+    const chargeEl = document.getElementById(`edit_charge_${e.id}`);
+    const repsEl = document.getElementById(`edit_reps_${e.id}`);
+    if (chargeEl && repsEl && session.sets[e.id]) {
+      session.sets[e.id].charge = parseFloat(chargeEl.value) || session.sets[e.id].charge;
+      session.sets[e.id].reps = parseInt(repsEl.value) || session.sets[e.id].reps;
+    }
+  });
+
+  save();
+  closeEditModal();
+  renderJournal();
+  renderStats();
+  showToast('✏️ Séance modifiée');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+  editingSessionId = null;
+}
+
+/* ═══════════════════════════════════════════════════
+   DELETE
+═══════════════════════════════════════════════════ */
+function confirmDelete(id) {
+  deletingSessionId = id;
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('confirmDelBtn').onclick = () => {
+    sessions = sessions.filter(s => s.id !== deletingSessionId);
+    save();
+    closeConfirm();
+    renderJournal();
+    renderStats();
+    updateStreak();
+    showToast('🗑 Séance supprimée');
+  };
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  deletingSessionId = null;
+}
+
+/* ═══════════════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════════════ */
+function renderStats() {
+  const grid = document.getElementById('statsGrid');
+
+  const totalSeances = sessions.length;
+  const thisWeek = sessions.filter(s => Date.now() - s.date < 7*24*3600*1000).length;
+  const avgFatigue = sessions.length
+    ? (sessions.reduce((a,s) => a + (parseInt(s.bilan?.fatigue)||5), 0) / sessions.length).toFixed(1)
+    : '—';
+  const totalSets = sessions.reduce((a,s) => {
+    return a + Object.keys(s.sets||{}).length * 3;
+  }, 0);
+
+  grid.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Séances total</div>
+      <div class="stat-val" style="color:var(--gold)">${totalSeances}</div>
+      <div class="stat-sub">depuis le début</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cette semaine</div>
+      <div class="stat-val" style="color:var(--blue)">${thisWeek}/3</div>
+      <div class="stat-sub">séances réalisées</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Fatigue moy.</div>
+      <div class="stat-val" style="color:${parseFloat(avgFatigue)>7?'var(--red)':'var(--green)'}">${avgFatigue}</div>
+      <div class="stat-sub">/10 sur toutes séances</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Séries totales</div>
+      <div class="stat-val" style="color:var(--orange)">${totalSets}</div>
+      <div class="stat-sub">estimées</div>
+    </div>
+  `;
+
+  // Perfs
+  const perfsList = document.getElementById('perfsList');
+  if (!perfsList) return;
+
+  const allExos = PROGRAMME.flatMap(j => j.exercices);
+  const uniqueExos = [...new Map(allExos.map(e => [e.id, e])).values()];
+
+  perfsList.innerHTML = uniqueExos.map(exo => {
+    const history = sessions
+      .filter(s => s.sets?.[exo.id])
+      .map(s => ({ date: s.date, charge: s.sets[exo.id].charge }))
+      .sort((a,b) => a.date - b.date);
+
+    if (!history.length) return '';
+
+    const current = history[history.length-1].charge;
+    const prev = history.length > 1 ? history[history.length-2].charge : null;
+    const delta = prev !== null ? current - prev : null;
+    const deltaClass = delta === null ? 'same' : delta > 0 ? 'up' : delta < 0 ? 'down' : 'same';
+    const deltaText = delta === null ? '—' : delta > 0 ? `+${delta}kg` : `${delta}kg`;
+
+    return `
+      <div class="perf-row">
+        <div class="perf-exo">${exo.emoji} ${exo.nom}</div>
+        <div class="perf-vals">
+          <div class="perf-current">${current} kg</div>
+          <div class="perf-delta ${deltaClass}">${deltaText}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (!perfsList.innerHTML.trim()) {
+    perfsList.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">Aucune donnée encore — commence une séance !</div>';
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   BILAN HEBDO
+═══════════════════════════════════════════════════ */
+function saveHebdo() {
+  const hebdo = {
+    semaine: document.getElementById('hebdoSemaine')?.value || 1,
+    poids: document.getElementById('hebdoPoids')?.value || null,
+    energie: document.getElementById('hebdoEnergie')?.value || 7,
+    notes: document.getElementById('hebdoNotes')?.value || '',
+    date: Date.now()
+  };
+  hebdos.push(hebdo);
+  localStorage.setItem('sonja_hebdos', JSON.stringify(hebdos));
+  showToast('📊 Bilan hebdo sauvegardé !');
+}
+
+/* ═══════════════════════════════════════════════════
+   ADD FREE EXO
+═══════════════════════════════════════════════════ */
+function addFreeExo() {
+  const nom = document.getElementById('addNom')?.value?.trim();
+  if (!nom) { showToast('⚠️ Entre un nom d\'exercice'); return; }
+
+  const session = {
+    id: Date.now().toString(),
+    jourId: 'libre',
+    jourName: document.getElementById('addJour')?.value || 'Libre',
+    jourLabel: 'AJOUT',
+    jourColor: '#9a9590',
+    date: Date.now(),
+    sets: {
+      custom: {
+        charge: parseFloat(document.getElementById('addCharge')?.value || 0),
+        reps: parseInt(document.getElementById('addReps')?.value || 0),
+        charges: [],
+        repsList: []
+      }
+    },
+    exoName: nom,
+    notes: { custom: document.getElementById('addNotes')?.value || '' },
+    bilan: null,
+    express: false
+  };
+
+  sessions.push(session);
+  save();
+  renderJournal();
+  renderStats();
+  updateStreak();
+
+  document.getElementById('addNom').value = '';
+  document.getElementById('addCharge').value = '';
+  document.getElementById('addReps').value = '';
+  document.getElementById('addSeries').value = '';
+  document.getElementById('addNotes').value = '';
+
+  showToast(`✅ ${nom} ajouté !`);
+  switchView('journal');
+}
+
+/* ═══════════════════════════════════════════════════
+   STREAK
+═══════════════════════════════════════════════════ */
+function updateStreak() {
+  const badge = document.getElementById('streakBadge');
+  if (!badge) return;
+  const weekSessions = sessions.filter(s => Date.now() - s.date < 7*24*3600*1000).length;
+  badge.textContent = `🔥 ${weekSessions}/3 séances`;
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`view-${view}`)?.classList.add('active');
+  document.getElementById(`nav-${view}`)?.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderProgramme();
+  renderJournal();
+  renderStats();
+  updateStreak();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+});
+</script>
+</body>
+</html>
